@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Piedra, Papel o Tijera</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: sans-serif;
+      background: linear-gradient(135deg, #222, #444);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      box-sizing: border-box;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .scoreboard {
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+    }
+
+    .choices {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .choice-btn {
+      background-color: #0066cc;
+      color: white;
+      font-size: 1.2rem;
+      padding: 15px 25px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      flex: 1 1 100px;
+      max-width: 120px;
+    }
+
+    .choice-btn:hover {
+      background-color: #0099ff;
+    }
+
+    .result {
+      font-size: 1.5rem;
+      margin-top: 10px;
+      text-align: center;
+      min-height: 3em;
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      .choice-btn {
+        font-size: 1rem;
+        padding: 12px 18px;
+      }
+
+      .result {
+        font-size: 1.2rem;
+      }
+
+      .scoreboard {
+        font-size: 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Piedra, Papel o Tijera</h1>
+
+  <div class="scoreboard" id="puntuacion">Jugador: 0 | CPU: 0</div>
+
+  <div class="choices">
+    <button class="choice-btn" data-choice="piedra">🪨 Piedra</button>
+    <button class="choice-btn" data-choice="papel">📄 Papel</button>
+    <button class="choice-btn" data-choice="tijera">✂️ Tijera</button>
+  </div>
+
+  <div class="result" id="resultado">¡Elige una opción!</div>
+
+  <script>
+    const resultado = document.getElementById('resultado');
+    const puntuacion = document.getElementById('puntuacion');
+    const botones = document.querySelectorAll('.choice-btn');
+    const opciones = ['piedra', 'papel', 'tijera'];
+
+    const emojis = {
+      piedra: '🪨',
+      papel: '📄',
+      tijera: '✂️'
+    };
+
+    let puntosJugador = 0;
+    let puntosCPU = 0;
+    const limitePuntos = 10;
+
+    function actualizarPuntuacion() {
+      puntuacion.textContent = `Jugador: ${puntosJugador} | CPU: ${puntosCPU}`;
+    }
+
+    function reiniciarJuego(mensajeFinal) {
+      resultado.textContent = mensajeFinal + ' Reiniciando...';
+      setTimeout(() => {
+        puntosJugador = 0;
+        puntosCPU = 0;
+        actualizarPuntuacion();
+        resultado.textContent = '¡Elige una opción!';
+      }, 3000);
+    }
+
+    function jugar(eleccionJugador) {
+      const eleccionCPU = opciones[Math.floor(Math.random() * 3)];
+
+      let mensaje = `Elegiste ${emojis[eleccionJugador]} y la CPU eligió ${emojis[eleccionCPU]}. `;
+
+      if (eleccionJugador === eleccionCPU) {
+        mensaje += "¡Empate!";
+      } else if (
+        (eleccionJugador === 'piedra' && eleccionCPU === 'tijera') ||
+        (eleccionJugador === 'papel' && eleccionCPU === 'piedra') ||
+        (eleccionJugador === 'tijera' && eleccionCPU === 'papel')
+      ) {
+        puntosJugador++;
+        mensaje += "¡Ganaste! 🎉";
+      } else {
+        puntosCPU++;
+        mensaje += "Perdiste... 😢";
+      }
+
+      actualizarPuntuacion();
+      resultado.textContent = mensaje;
+
+      if (puntosJugador === limitePuntos) {
+        reiniciarJuego("🏆 ¡Ganaste la partida!");
+      } else if (puntosCPU === limitePuntos) {
+        reiniciarJuego("💀 La CPU ganó la partida...");
+      }
+    }
+
+    botones.forEach(boton => {
+      boton.addEventListener('click', () => {
+        const eleccion = boton.getAttribute('data-choice');
+        jugar(eleccion);
+      });
+    });
+  </script>
+
+</body>
+</html>
